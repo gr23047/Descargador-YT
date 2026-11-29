@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-if command -v apt-get >/dev/null; then
-  sudo apt-get update
-  sudo apt-get install -y python3 python3-tk python3-venv ffmpeg xdg-utils
-elif command -v pacman >/dev/null; then
-  sudo pacman -S --needed python tk ffmpeg xdg-utils
-else
-  echo 'Instala Python 3, Tk, venv, ffmpeg y xdg-utils antes de continuar.'
-fi
+for dependency in cargo yt-dlp ffmpeg ffprobe; do
+  if ! command -v "$dependency" >/dev/null; then
+    echo "Falta $dependency. Consulta README.md." >&2
+    exit 1
+  fi
+done
+bash scripts/build.sh
+bundle="frontend/build/linux/x64/release/bundle"
+if [[ ! -d "$bundle" ]]; then bundle="frontend/build/linux/arm64/release/bundle"; fi
 base="$HOME/.local/share/moonmusic"
-mkdir -p "$base" "$HOME/.local/bin" "$HOME/.local/share/applications"
-cp app.py "$base/app.py"
-python3 -m venv "$base/venv"
-"$base/venv/bin/python" -m pip install -U 'yt-dlp[default]'
-cat > "$HOME/.local/bin/moonmusic" <<'EOF'
+mkdir -p "$base/native" "$HOME/.local/bin" "$HOME/.local/share/applications"
+cp -a "$bundle/." "$base/native/"
+cat > "$HOME/.local/bin/moonmusic" <<'LAUNCHER'
 #!/usr/bin/env bash
-exec "$HOME/.local/share/moonmusic/venv/bin/python" "$HOME/.local/share/moonmusic/app.py" "$@"
-EOF
+export PATH="$HOME/.local/bin:$PATH"
+exec "$HOME/.local/share/moonmusic/native/moonmusic" "$@"
+LAUNCHER
 chmod +x "$HOME/.local/bin/moonmusic"
-cat > "$HOME/.local/share/applications/moonmusic.desktop" <<EOF
+cat > "$HOME/.local/share/applications/moonmusic.desktop" <<DESKTOP
 [Desktop Entry]
 Name=MoonMusic
-Comment=Descarga de audio por playlists
+Comment=Descarga audio, videos y playlists de YouTube
 Exec="$HOME/.local/bin/moonmusic"
 Icon=audio-x-generic
 Terminal=false
 Type=Application
-Categories=AudioVideo;Audio;
-EOF
-echo 'MoonMusic instalado. Búscalo en el menú de aplicaciones.'
+Categories=AudioVideo;Audio;Video;
+DESKTOP
+echo 'MoonMusic Rust + Flutter instalado. La instalación anterior y las canciones se conservan.'
