@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 def command(url, folder, fmt, quality, skip):
-    args = [sys.executable, '-m', 'yt_dlp', '--ignore-config', '--yes-playlist', '--newline', '--progress', '--no-simulate', '--no-colors', '--continue', '--no-overwrites', '-f', 'bestaudio/best', '-x', '--audio-format', fmt, '--audio-quality', quality, '--embed-metadata', '-P', folder, '-o', '%(playlist_title|Singles)s/%(playlist_index|0)03d - %(title).150B [%(id)s].%(ext)s', '--progress-template', 'download:PROGRESS:%(progress._percent_str)s', '--print', 'before_dl:TRACK:%(playlist_index|1)s/%(n_entries|?)s - %(title)s', '--print', 'after_move:SAVED:%(filepath)s']
+    args = [sys.executable, '-m', 'yt_dlp', '--ignore-config', '--yes-playlist', '--newline', '--progress', '--no-simulate', '--no-colors', '--continue', '--no-overwrites', '-f', 'bestaudio/best', '-x', '--audio-format', fmt, '--audio-quality', quality, '--embed-metadata', '-P', folder, '-o', '%(title).150B [%(id)s].%(ext)s', '--progress-template', 'download:PROGRESS:%(progress._percent_str)s', '--print', 'before_dl:TRACK:%(playlist_index|1)s/%(n_entries|?)s - %(title)s', '--print', 'after_move:SAVED:%(filepath)s']
     if skip: args += ['--download-archive', str(Path(folder)/'.moonmusic-archive.txt')]
     return args + ['--', url]
 

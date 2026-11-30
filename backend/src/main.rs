@@ -137,8 +137,14 @@ fn arguments(job: &Download) -> Vec<String> {
         .into(),
     );
     let profile = format!("{}-{}-{}", job.mode, job.format, job.quality);
-    args.extend(["--concurrent-fragments".into(), job.fragments.to_string(), "-P".into(), job.folder.clone(), "-o".into(),
-        format!("{profile}/%(playlist_title|Singles)s/%(playlist_index|0)03d - %(title).150B [%(id)s].%(ext)s")]);
+    args.extend([
+        "--concurrent-fragments".into(),
+        job.fragments.to_string(),
+        "-P".into(),
+        job.folder.clone(),
+        "-o".into(),
+        "%(title).150B [%(id)s].%(ext)s".into(),
+    ]);
     if job.mode == "audio" {
         args.extend(
             [

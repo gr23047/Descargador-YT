@@ -10,7 +10,7 @@ Aplicación de escritorio para Linux que descarga audio, videos individuales y p
 - Cola de hasta 100 trabajos pendientes, dos trabajos simultáneos en destinos diferentes y entre 1 y 8 fragmentos paralelos por descarga (4 por defecto).
 - Progreso del archivo actual, velocidad, tiempo estimado, archivos guardados y registro limitado a las últimas 200 líneas por trabajo.
 - Cancelación de yt-dlp y sus procesos FFmpeg, reintento y reanudación de fragmentos disponibles.
-- Historial independiente por formato/calidad y archivos organizados por perfil y playlist. Los trabajos con el mismo destino se serializan para evitar escrituras simultáneas en archivos e historial.
+- Historial independiente por formato/calidad y archivos guardados directamente en la carpeta elegida, sin subcarpetas por calidad o playlist. Los trabajos con el mismo destino se serializan para evitar escrituras simultáneas en archivos e historial.
 
 Rust mantiene la interfaz libre de tareas bloqueantes; no elimina los límites de red, de YouTube ni el coste de convertir audio. MP4 intenta seleccionar pistas MP4/M4A y remultiplexar sin recodificar; si los códecs originales no caben en MP4, prueba MKV. FLAC no recupera calidad perdida. La tasa de audio no se aplica de igual manera a todos los códecs.
 
@@ -57,7 +57,7 @@ El instalador compila y copia el bundle a `~/.local/share/moonmusic/native`, cre
 2. Elige **Solo audio** o **Video**, formato y calidad.
 3. Activa **Descargar playlist completa**, o desactívalo para descargar solo el video del enlace.
 4. Pulsa **Elegir carpeta…** para seleccionar el destino con el diálogo del sistema. También puedes escribir una ruta absoluta o `~/Music/MoonMusic`. Cancelar el diálogo conserva el destino anterior.
-5. Pulsa **Descargar**. Puedes agregar más trabajos, cancelarlos o reintentarlos desde la cola.
+5. Pulsa **Descargar**. Las canciones y los videos se guardan directamente en el destino elegido, también al descargar playlists completas. Puedes agregar más trabajos, cancelarlos o reintentarlos desde la cola.
 
 El progreso es por archivo/pista, no un porcentaje de toda la playlist. La cola y los registros son de la sesión; el historial de descargas y los fragmentos permanecen en disco. Al cerrar la ventana, Rust recibe EOF y cancela los procesos activos. El historial nuevo está separado del `.moonmusic-archive.txt` antiguo porque ahora distingue audio/video, formato y calidad. Desactivar el historial no sobrescribe archivos existentes: se mantiene la protección contra sobrescritura.
 
